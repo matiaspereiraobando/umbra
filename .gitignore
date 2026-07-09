@@ -1,0 +1,28 @@
+# Godot
+.godot/
+*.import
+export.cfg
+export_presets.cfg
+
+# Build / export
+build/
+exports/
+*.pck
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+*.swp
+*~
+
+# Logs
+*.log
+
+# Local env
+.env
+.env.local
