@@ -1,0 +1,98 @@
+{
+  "_note": "Level 3 — The Two Seals. Toggle switches + pressure plate grate.",
+
+  "id": "level_03",
+  "name": "The Two Seals",
+  "tilemap": "res://maps/chapel_base.tmx",
+
+  "visual": {
+    "glass_color": "red",
+    "color_grade": "#3a1218"
+  },
+
+  "spawns": {
+    "shadow": { "x": 3, "y": 6 },
+    "light": { "x": 15, "y": 6 }
+  },
+
+  "frontier": {
+    "shadow": { "x": 9, "y": 2 },
+    "light": { "x": 10, "y": 2 }
+  },
+
+  "lamp": {
+    "x": 15,
+    "y": 8,
+    "state": "extinguished",
+    "held_by": null
+  },
+
+  "lights": [
+    {
+      "id": "glass_east",
+      "type": "rect",
+      "x": 14,
+      "y": 4,
+      "width": 3,
+      "height": 10,
+      "extinguishable": false,
+      "lit": true
+    },
+    {
+      "id": "glass_west_shadow",
+      "type": "rect",
+      "x": 1,
+      "y": 4,
+      "width": 2,
+      "height": 6,
+      "extinguishable": false,
+      "lit": false
+    }
+  ],
+
+  "interactables": [
+    {
+      "type": "switch",
+      "id": "shadow_seal",
+      "x": 3,
+      "y": 4,
+      "phantom": "shadow",
+      "latched": false
+    },
+    {
+      "type": "switch",
+      "id": "light_seal",
+      "x": 15,
+      "y": 12,
+      "phantom": "light",
+      "latched": false
+    },
+    {
+      "type": "pressure_plate",
+      "id": "grate_plate",
+      "x": 9,
+      "y": 14,
+      "phantom": "shadow",
+      "linked": ["east_grate"]
+    },
+    {
+      "type": "grate",
+      "id": "east_grate",
+      "x": 14,
+      "y": 13,
+      "open": false
+    },
+    {
+      "type": "door",
+      "id": "sacristy_door",
+      "x": 10,
+      "y": 1,
+      "linked": ["shadow_seal", "light_seal"],
+      "open": false
+    }
+  ],
+
+  "checkpoints": [
+    { "id": "door_open", "trigger": "sacristy_opened" }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "_note": "Sandbox for wild experiments. Load this in TestLevel while designing new puzzle ideas.",
+
+  "id": "playground",
+  "name": "Playground",
+  "tilemap": "res://maps/chapel_base.tmx",
+
+  "visual": {
+    "glass_color": "blue",
+    "color_grade": "#2a2a3a"
+  },
+
+  "spawns": {
+    "shadow": { "x": 4, "y": 12 },
+    "light":  { "x": 14, "y": 12 }
+  },
+
+  "frontier": {
+    "shadow": { "x": 8, "y": 6 },
+    "light":  { "x": 9, "y": 6 }
+  },
+
+  "lamp": {
+    "x": 10,
+    "y": 10,
+    "state": "extinguished",
+    "held_by": null
+  },
+
+  "lights": [
+    {
+      "id": "altar_candle",
+      "type": "point",
+      "x": 10,
+      "y": 2,
+      "radius": 3,
+      "extinguishable": true,
+      "lit": true
+    },
+    {
+      "id": "glass_east",
+      "type": "rect",
+      "x": 13,
+      "y": 4,
+      "width": 3,
+      "height": 8,
+      "extinguishable": false,
+      "lit": true
+    },
+    {
+      "id": "hanging_1",
+      "type": "point",
+      "x": 7,
+      "y": 8,
+      "radius": 2,
+      "extinguishable": true,
+      "lit": true
+    },
+    {
+      "id": "hanging_2",
+      "type": "point",
+      "x": 13,
+      "y": 8,
+      "radius": 2,
+      "extinguishable": true,
+      "lit": true
+    }
+  ],
+
+  "interactables": [],
+
+  "checkpoints": []
+}

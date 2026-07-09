@@ -1,0 +1,48 @@
+{
+  "_note": "Level 4 — The Reunion. Decay race + scripted sacrifice ending.",
+
+  "id": "level_04",
+  "name": "The Reunion",
+  "tilemap": "res://maps/chapel_base.tmx",
+
+  "visual": {
+    "glass_color": "rose",
+    "color_grade": "#4a3a38"
+  },
+
+  "spawns": {
+    "shadow": { "x": 10, "y": 15 },
+    "light": { "x": 10, "y": 10 }
+  },
+
+  "frontier": {
+    "shadow": { "x": 10, "y": 5 },
+    "light": { "x": 10, "y": 4 }
+  },
+
+  "lamp": {
+    "x": 10,
+    "y": 10,
+    "state": "carried",
+    "held_by": "light",
+    "decay_radius": 4
+  },
+
+  "lights": [
+    {
+      "id": "rose_window",
+      "type": "point",
+      "x": 10,
+      "y": 2,
+      "radius": 5,
+      "extinguishable": false,
+      "lit": true
+    }
+  ],
+
+  "interactables": [],
+
+  "checkpoints": [
+    { "id": "frontier", "trigger": "frontier_reached" }
+  ]
+}

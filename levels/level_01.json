@@ -1,0 +1,66 @@
+{
+  "_note": "Level 1 — First Light. Tweak coordinates and press L in TestLevel to hot-reload.",
+
+  "id": "level_01",
+  "name": "First Light",
+  "tilemap": "res://maps/chapel_base.tmx",
+
+  "visual": {
+    "glass_color": "blue",
+    "color_grade": "#1a2a4a"
+  },
+
+  "spawns": {
+    "shadow": { "x": 3, "y": 6 },
+    "light":  { "x": 14, "y": 6 }
+  },
+
+  "frontier": {
+    "shadow": { "x": 8, "y": 10 },
+    "light":  { "x": 9, "y": 10 }
+  },
+
+  "lamp": {
+    "x": 10,
+    "y": 10,
+    "state": "extinguished",
+    "held_by": null
+  },
+
+  "lights": [
+    {
+      "id": "altar_candle",
+      "type": "point",
+      "x": 10,
+      "y": 2,
+      "radius": 3,
+      "extinguishable": true,
+      "lit": true
+    },
+    {
+      "id": "glass_east",
+      "type": "rect",
+      "x": 13,
+      "y": 4,
+      "width": 3,
+      "height": 8,
+      "extinguishable": false,
+      "lit": true
+    },
+    {
+      "id": "frontier_glow",
+      "type": "point",
+      "x": 9,
+      "y": 10,
+      "radius": 1,
+      "extinguishable": false,
+      "lit": true
+    }
+  ],
+
+  "interactables": [],
+
+  "checkpoints": [
+    { "id": "lamp_pickup", "trigger": "lamp_picked_up" }
+  ]
+}
