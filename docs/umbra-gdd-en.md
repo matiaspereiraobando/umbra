@@ -8,7 +8,7 @@
 **Visual style:** Top-down 2D pixel art
 **Camera:** Top-down (bird's-eye), fixed per level
 **Setting:** A small chapel in a cathedral
-**Engine:** Godot 4.x (recommended)
+**Engine:** Godot 4.7 (GL Compatibility)
 **Date:** July 2026
 **Version:** 2.1
 
@@ -155,7 +155,14 @@ They can NEVER meet. At most, they face each other across the frontier:
 
 ### 3.3 The light grid (technical foundation)
 
-Light and shadow are a **strict binary grid** computed from all active light sources.
+Light and shadow are a **strict binary grid** computed from all active light sources. We do **not** use Godot's `Light2D` shadow pipeline for gameplay — puzzle rules require custom flood-fill blocked by furniture.
+
+| Approach | Used? | Why |
+|---|---|---|
+| **Custom `LightGrid` flood-fill** | ✅ Yes | Same data drives gameplay + floor visuals; walls/pews block light |
+| **Godot `Light2D` + shadows** | ❌ No | Hard to enforce binary phantom mediums and exact tile radii |
+
+**Dynamic updates:** Lamp move, place, decay, or extinguish → `recompute_lights()` → grid + floor pools refresh. Carried lamp updates when holder enters a new tile.
 
 ```
 Default: all tiles are SHADOW.
@@ -504,7 +511,9 @@ S ▼  SOUTH DOOR
 
 ## 8. Technical
 
-### Recommended engine: Godot 4.x
+### Recommended engine: Godot 4.7
+
+Target **Godot 4.7 stable** with the **GL Compatibility** renderer for HTML5 / itch.io export.
 
 **Architecture:**
 
@@ -659,7 +668,7 @@ CONTROLS:       WASD=shadow, Arrows=light, Shift=swap, Q=restart, R=checkpoint.
 
 ### v2.0
 
-Top-down perspective, new level designs, Godot 4, toggle switches, checkpoint payload, web controls.
+Top-down perspective, new level designs, Godot 4.7, toggle switches, checkpoint payload, web controls.
 
 ### v1.0
 

@@ -4,6 +4,8 @@ extends Node
 signal level_loaded(level_id: String)
 signal level_complete
 signal checkpoint_saved
+signal light_extinguished(light_id: String)
+signal interact_feedback(message: String)
 
 var current_level_path: String = ""
 var level_data: LevelData
@@ -18,6 +20,10 @@ var _active_lights: Array = []
 var _controls_swapped: bool = false
 var _level_root: Node2D = null
 var _checkpoint: Dictionary = {}
+var _light_props: Dictionary = {}  # id -> LightSourceProp
+
+const _LightVisualsScript := preload("res://scripts/visual/LightVisuals.gd")
+const _LightSourcePropScript := preload("res://scripts/visual/LightSourceProp.gd")
 
 
 func _ready() -> void:
@@ -32,6 +38,8 @@ func load_level(path: String, root: Node2D) -> void:
 	tmx = LevelLoader.load_tmx(level_data.tilemap_path)
 	light_grid.setup_from_tmx(tmx)
 	_spawn_tilemap_visuals(root)
+	_spawn_light_visuals(root)
+	_spawn_light_props(root)
 	_spawn_entities(root)
 	_active_lights = _build_static_light_sources()
 	recompute_lights()
@@ -53,6 +61,18 @@ func recompute_lights() -> void:
 		sources.append_array(votive_lamp.get_light_sources())
 	light_grid.recompute(sources)
 	_check_frontier()
+	_refresh_light_props()
+
+
+## All currently active sources (static + votive) for visuals and debugging.
+func get_active_light_sources() -> Array:
+	var sources: Array = []
+	for entry in _active_lights:
+		if bool(entry.get("active", true)):
+			sources.append(entry)
+	if votive_lamp:
+		sources.append_array(votive_lamp.get_light_sources())
+	return sources
 
 
 func _build_static_light_sources() -> Array:
@@ -83,27 +103,62 @@ func extinguish_light(light_id: String) -> bool:
 				if str(level_light.get("id", "")) == light_id:
 					level_light["lit"] = false
 			recompute_lights()
+			light_extinguished.emit(light_id)
 			return true
 	return false
 
 
-func try_interact(phantom: PhantomBase) -> void:
-	if votive_lamp:
-		if votive_lamp.global_position.distance_to(phantom.global_position) <= GameConstants.TILE_SIZE:
-			if votive_lamp.lamp_state == GameConstants.LampState.CARRIED and phantom == votive_lamp.holder:
-				if votive_lamp.try_place(phantom):
-					return
-			if votive_lamp.try_pick_up(phantom):
-				return
+func try_interact(phantom: PhantomBase, quiet: bool = false) -> bool:
+	if votive_lamp and _is_near(phantom, votive_lamp.global_position):
+		if votive_lamp.lamp_state == GameConstants.LampState.CARRIED and phantom == votive_lamp.holder:
+			if votive_lamp.try_place(phantom):
+				_log_interact("Placed votive lamp.")
+				return true
+		if votive_lamp.try_pick_up(phantom):
+			if phantom.phantom_type == GameConstants.PhantomType.LIGHT:
+				_log_interact("Picked up votive lamp — lit.")
+			else:
+				_log_interact("Picked up dead votive lamp.")
+			return true
 	if phantom.phantom_type == GameConstants.PhantomType.LIGHT:
-		_try_extinguish_nearby(phantom)
+		if _try_extinguish_nearby(phantom):
+			return true
+	if not quiet:
+		_log_interact("Nothing to interact with nearby.")
+	return false
 
 
-func _try_extinguish_nearby(phantom: PhantomBase) -> void:
+func try_interact_any() -> bool:
+	var acted := false
+	if light_phantom:
+		acted = try_interact(light_phantom, true)
+	if not acted and shadow_phantom:
+		acted = try_interact(shadow_phantom, true)
+	if not acted:
+		_log_interact("Move closer and press Space (lamp / candles).")
+	return acted
+
+
+func _is_near(phantom: PhantomBase, world_pos: Vector2) -> bool:
+	var phantom_tile := light_grid.world_to_tile(phantom.global_position)
+	var target_tile := light_grid.world_to_tile(world_pos)
+	return _tiles_adjacent(phantom_tile, target_tile)
+
+
+func _tiles_adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y)) <= 1
+
+
+func _log_interact(message: String) -> void:
+	print("GameManager: %s" % message)
+	interact_feedback.emit(message)
+
+
+func _try_extinguish_nearby(phantom: PhantomBase) -> bool:
 	if votive_lamp == null or votive_lamp.lamp_state != GameConstants.LampState.CARRIED:
-		return
+		return false
 	if votive_lamp.holder != phantom:
-		return
+		return false
 	var phantom_tile := light_grid.world_to_tile(phantom.global_position)
 	for entry in level_data.lights:
 		if not bool(entry.get("extinguishable", false)):
@@ -111,9 +166,11 @@ func _try_extinguish_nearby(phantom: PhantomBase) -> void:
 		if not bool(entry.get("lit", true)):
 			continue
 		var light_tile := Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
-		if phantom_tile.distance_to(light_tile) <= 1.5:
+		if _tiles_adjacent(phantom_tile, light_tile):
 			extinguish_light(str(entry.get("id", "")))
-			print("GameManager: extinguished %s" % str(entry.get("id", "")))
+			_log_interact("Extinguished %s." % str(entry.get("id", "")))
+			return true
+	return false
 
 
 func _check_frontier() -> void:
@@ -167,11 +224,48 @@ func set_controls_swapped(swapped: bool) -> void:
 
 func _clear_level() -> void:
 	for child in _level_root.get_children():
-		if child.name != "CanvasModulate" and child.name != "DebugOverlay" and child.name != "UI":
-			child.queue_free()
+		if child.name in ["CanvasModulate", "DebugOverlay", "UI", "Backdrop"]:
+			continue
+		child.queue_free()
 	shadow_phantom = null
 	light_phantom = null
 	votive_lamp = null
+	_light_props.clear()
+
+
+func _spawn_light_visuals(root: Node2D) -> void:
+	var visuals: Node2D = _LightVisualsScript.new()
+	visuals.name = "LightVisuals"
+	root.add_child(visuals)
+
+
+func _spawn_light_props(root: Node2D) -> void:
+	var container := Node2D.new()
+	container.name = "LightProps"
+	container.z_index = 4
+	root.add_child(container)
+	_light_props.clear()
+	for entry in level_data.lights:
+		var id: String = str(entry.get("id", ""))
+		if id.begins_with("frontier"):
+			continue
+		var prop: Node2D = _LightSourcePropScript.new()
+		prop.setup_from_entry(entry)
+		container.add_child(prop)
+		_light_props[id] = prop
+
+
+func _refresh_light_props() -> void:
+	for entry in level_data.lights:
+		var id: String = str(entry.get("id", ""))
+		if not _light_props.has(id):
+			continue
+		var lit: bool = bool(entry.get("lit", true))
+		for active in _active_lights:
+			if str(active.get("id", "")) == id:
+				lit = bool(active.get("active", true))
+				break
+		(_light_props[id] as Node2D).set_lit(lit)
 
 
 func _spawn_tilemap_visuals(root: Node2D) -> void:
@@ -184,7 +278,13 @@ func _spawn_tilemap_visuals(root: Node2D) -> void:
 		var layer := TileMapLayer.new()
 		layer.name = layer_name
 		layer.tile_set = _create_placeholder_tileset()
-		layer.z_index = 0 if layer_name == GameConstants.LAYER_FLOOR else 1
+		match layer_name:
+			GameConstants.LAYER_FLOOR:
+				layer.z_index = 0
+			GameConstants.LAYER_WALLS:
+				layer.z_index = 3
+			_:
+				layer.z_index = 4
 		tilemap_node.add_child(layer)
 		var gids: PackedInt32Array = tmx.layers[layer_name]
 		for y in tmx.height:
@@ -199,10 +299,10 @@ func _create_placeholder_tileset() -> TileSet:
 	var atlas := TileSetAtlasSource.new()
 	var image := Image.create(64, 16, false, Image.FORMAT_RGBA8)
 	var colors := [
-		Color(0.25, 0.24, 0.22),  # floor
-		Color(0.15, 0.15, 0.18),  # wall
-		Color(0.35, 0.25, 0.15),  # pew
-		Color(0.4, 0.35, 0.3),    # furniture
+		Color(0.42, 0.4, 0.38),   # floor
+		Color(0.28, 0.28, 0.34),  # wall
+		Color(0.52, 0.38, 0.24), # pew
+		Color(0.55, 0.48, 0.4),  # furniture
 	]
 	for i in colors.size():
 		for px in 16:
@@ -233,6 +333,11 @@ func _spawn_entities(root: Node2D) -> void:
 	entities.add_child(shadow_phantom)
 	entities.add_child(light_phantom)
 	entities.add_child(votive_lamp)
+	entities.z_index = 6
+
+	shadow_phantom.z_index = 6
+	light_phantom.z_index = 6
+	votive_lamp.z_index = 7
 
 	shadow_phantom.reset_to(level_data.get_spawn(GameConstants.PhantomType.SHADOW))
 	light_phantom.reset_to(level_data.get_spawn(GameConstants.PhantomType.LIGHT))
@@ -250,4 +355,5 @@ func _apply_color_grade(root: Node2D) -> void:
 		modulate = CanvasModulate.new()
 		modulate.name = "CanvasModulate"
 		root.add_child(modulate)
+	# Single grade only — replaces any previous level tint.
 	modulate.color = level_data.get_color_grade()

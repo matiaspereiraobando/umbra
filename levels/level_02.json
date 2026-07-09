@@ -7,21 +7,21 @@
 
   "visual": {
     "glass_color": "gold",
-    "color_grade": "#3a2a18"
+    "color_grade": "#e8d8b0"
   },
 
   "spawns": {
-    "shadow": { "x": 10, "y": 15 },
-    "light": { "x": 10, "y": 3 }
+    "shadow": { "x": 15, "y": 15 },
+    "light": { "x": 15, "y": 3 }
   },
 
   "frontier": {
-    "shadow": { "x": 4, "y": 3 },
-    "light": { "x": 5, "y": 3 }
+    "shadow": { "x": 9, "y": 3 },
+    "light": { "x": 10, "y": 3 }
   },
 
   "lamp": {
-    "x": 10,
+    "x": 15,
     "y": 3,
     "state": "carried",
     "held_by": "light"
@@ -31,7 +31,7 @@
     {
       "id": "altar_candle",
       "type": "point",
-      "x": 10,
+      "x": 15,
       "y": 3,
       "radius": 3,
       "extinguishable": true,
@@ -40,7 +40,7 @@
     {
       "id": "glass_east",
       "type": "rect",
-      "x": 14,
+      "x": 19,
       "y": 5,
       "width": 3,
       "height": 8,
@@ -50,7 +50,7 @@
     {
       "id": "hanging_1",
       "type": "point",
-      "x": 9,
+      "x": 14,
       "y": 8,
       "radius": 2,
       "extinguishable": true,
@@ -59,7 +59,7 @@
     {
       "id": "hanging_2",
       "type": "point",
-      "x": 11,
+      "x": 16,
       "y": 8,
       "radius": 2,
       "extinguishable": true,

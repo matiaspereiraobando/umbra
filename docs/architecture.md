@@ -2,6 +2,8 @@
 
 This document describes the technical architecture of Umbra: how data flows from JSON/Tiled files into runtime systems, and where to extend each part.
 
+**Engine:** Godot **4.7** (GL Compatibility). See `project.godot` → `config/features`.
+
 ## Design principles
 
 1. **Data-driven levels** — Puzzle logic lives in `levels/*.json`, not hardcoded in scenes.
@@ -214,4 +216,4 @@ Or edit visually in Tiled and save — both produce compatible `.tmx` CSV layers
 
 - **Dev scene** (`TestLevel`) is the current `run/main_scene` for jam development.
 - For itch.io release: switch main scene to a production `Game.tscn`, exclude dev HUD from export.
-- HTML5 export preset: GL Compatibility renderer (already set in `project.godot`).
+- HTML5 export preset: **GL Compatibility** renderer (`renderer/rendering_method="gl_compatibility"` in `project.godot`). Required for browser builds on Godot 4.7.

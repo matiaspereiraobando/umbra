@@ -8,9 +8,12 @@ Step-by-step guide for setting up, running, designing levels, and shipping to it
 
 ### Install Godot
 
-1. Download **Godot 4.4+** from [godotengine.org](https://godotengine.org/download).
+1. Download **Godot 4.7** (Standard or .NET) from [godotengine.org](https://godotengine.org/download).
 2. Open Godot → **Import** → select `project.godot` in this repository.
 3. First open will import assets and generate `.godot/` (gitignored).
+4. Godot may update `project.godot` to match the editor version — this is expected. The project pins **`4.7`** under `config/features`.
+
+> **Engine version:** Umbra is developed and tested on **Godot 4.7** with the **GL Compatibility** renderer. Older 4.x editors may open the project, but use 4.7 to avoid compatibility prompts and API mismatches.
 
 ### Install Tiled (recommended)
 
@@ -189,10 +192,11 @@ Fix coordinates or light sources until validation is clean.
 
 ### Create export preset (once)
 
-1. Godot → **Project → Export**.
+1. Godot 4.7 → **Project → Export**.
 2. Add **Web** preset.
 3. Export path: `build/web/index.html`
-4. Options: consider `Canvas` resize policy for itch embed.
+4. Ensure renderer is **GL Compatibility** (matches `project.godot`).
+5. Options: consider `Canvas` resize policy for itch embed.
 
 ### Build
 
@@ -236,7 +240,8 @@ Keep JSON and `.tmx` changes in separate commits when possible — easier to rev
 
 | Problem | Solution |
 |---|---|
-| Godot won't open project | Ensure Godot 4.4+, not Godot 3 |
+| Godot won't open project | Use **Godot 4.7**, not Godot 3.x. Check `config/features` includes `"4.7"` in `project.godot` |
+| Godot asks to convert the project | Safe to confirm when opening in 4.7 — commit `project.godot` changes so the team stays in sync |
 | `.tmx` not loading | Path must be `res://maps/chapel_base.tmx` in JSON |
 | Black screen on run | Check Output panel for script errors |
 | Phantoms pass through walls | `walls`/`furniture` layers must have blocking GIDs |

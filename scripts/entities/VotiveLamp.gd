@@ -14,6 +14,7 @@ var _decay_timer: float = 0.0
 
 @onready var sprite: ColorRect = $Sprite
 @onready var flame: ColorRect = $Flame
+@onready var halo: ColorRect = $Halo
 
 
 func _ready() -> void:
@@ -32,9 +33,14 @@ func _process(delta: float) -> void:
 			_set_state(GameConstants.LampState.EXTINGUISHED)
 	if lamp_state == GameConstants.LampState.CARRIED and holder != null:
 		global_position = holder.global_position + Vector2(0, -4)
+		var holder_tile := GameManager.light_grid.world_to_tile(holder.global_position)
+		if holder_tile != _last_holder_tile:
+			_last_holder_tile = holder_tile
+			GameManager.recompute_lights()
 
 
 var holder: Node2D = null
+var _last_holder_tile: Vector2i = Vector2i(-9999, -9999)
 
 
 func initialize_from_dict(data: Dictionary) -> void:
@@ -64,7 +70,8 @@ func can_be_picked_by(phantom: PhantomBase) -> bool:
 		GameConstants.LampState.PLACED:
 			return phantom.phantom_type == GameConstants.PhantomType.LIGHT
 		GameConstants.LampState.EXTINGUISHED, GameConstants.LampState.INERT:
-			return phantom.phantom_type == GameConstants.PhantomType.SHADOW
+			# Light re-lights; Shadow carries the dead lamp.
+			return true
 	return false
 
 
@@ -77,8 +84,9 @@ func try_pick_up(phantom: PhantomBase) -> bool:
 		_set_state(GameConstants.LampState.CARRIED)
 	else:
 		held_by = GameConstants.PhantomType.SHADOW
-		_set_state(GameConstants.LampState.INERT if lamp_state == GameConstants.LampState.INERT else GameConstants.LampState.EXTINGUISHED)
+		_set_state(GameConstants.LampState.CARRIED)
 	holder = phantom
+	_last_holder_tile = GameManager.light_grid.world_to_tile(holder.global_position)
 	picked_up.emit(phantom.phantom_type)
 	GameManager.recompute_lights()
 	return true
@@ -104,6 +112,8 @@ func try_place(phantom: PhantomBase) -> bool:
 
 func get_light_sources() -> Array:
 	if lamp_state == GameConstants.LampState.CARRIED and holder != null:
+		if held_by != GameConstants.PhantomType.LIGHT:
+			return []
 		var tile := GameManager.light_grid.world_to_tile(holder.global_position)
 		return [{
 			"id": "votive_carried",
@@ -136,12 +146,14 @@ func _set_state(new_state: GameConstants.LampState) -> void:
 
 
 func _update_visual() -> void:
-	var lit := lamp_state == GameConstants.LampState.CARRIED or lamp_state == GameConstants.LampState.PLACED
-	flame.visible = lit
+	var lit := false
 	match lamp_state:
-		GameConstants.LampState.CARRIED, GameConstants.LampState.PLACED:
-			flame.color = Color(1.0, 0.75, 0.2, 1.0)
-		GameConstants.LampState.EXTINGUISHED:
-			flame.color = Color(0.3, 0.3, 0.35, 0.5)
-		GameConstants.LampState.INERT:
-			flame.visible = false
+		GameConstants.LampState.CARRIED:
+			lit = held_by == GameConstants.PhantomType.LIGHT
+		GameConstants.LampState.PLACED:
+			lit = true
+	flame.visible = lit
+	if halo:
+		halo.visible = lit
+	if lit:
+		flame.color = Color(1.0, 0.75, 0.2, 1.0)

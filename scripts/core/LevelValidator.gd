@@ -66,6 +66,10 @@ static func _validate_spawns(level: LevelData, grid: LightGrid) -> Array:
 		issues.append(ValidationIssue.new("warning", "Shadow spawn is in light", shadow_spawn))
 	if grid.is_shadow_at(light_spawn):
 		issues.append(ValidationIssue.new("warning", "Light spawn is in shadow", light_spawn))
+	if grid.is_blocking(shadow_spawn):
+		issues.append(ValidationIssue.new("error", "Shadow spawn is inside blocking tile", shadow_spawn))
+	if grid.is_blocking(light_spawn):
+		issues.append(ValidationIssue.new("error", "Light spawn is inside blocking tile", light_spawn))
 	if shadow_spawn == light_spawn:
 		issues.append(ValidationIssue.new("error", "Spawns cannot share the same tile", shadow_spawn))
 	return issues

@@ -18,6 +18,7 @@ maps/
 
 - Origin: top-left of chapel interior
 - Unit: **tiles** (16×16 px)
+- Chapel map size: **30×17 tiles** (480×272 px) — matches internal viewport width
 - Positions use tile centers: `{ "x": 5, "y": 8 }` = column 5, row 8
 
 ## Schema
@@ -193,6 +194,6 @@ If using Tiled for the chapel base map:
 1. Create `chapel_base.tmx` with layers: `floor`, `walls`, `furniture`
 2. Object layer `markers` is **not** used — all puzzle objects stay in JSON
 3. JSON coordinates must match Tiled tile coordinates
-4. Godot imports `.tmx` via native TileMap or [Godot-Tiled-Importer plugin](https://github.com/vnen/GodotTiledImporter)
+4. Godot 4.7 loads `.tmx` layers via the built-in `TmxLoader` GDScript parser (no plugin required). You can also paint collision in Tiled and re-export.
 
 This gives visual room layout in Tiled and fast puzzle iteration in JSON — best of both worlds without a custom editor.

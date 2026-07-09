@@ -7,21 +7,21 @@
 
   "visual": {
     "glass_color": "red",
-    "color_grade": "#3a1218"
+    "color_grade": "#e8b8c0"
   },
 
   "spawns": {
-    "shadow": { "x": 3, "y": 6 },
-    "light": { "x": 15, "y": 6 }
+    "shadow": { "x": 8, "y": 6 },
+    "light":  { "x": 20, "y": 6 }
   },
 
   "frontier": {
-    "shadow": { "x": 9, "y": 2 },
-    "light": { "x": 10, "y": 2 }
+    "shadow": { "x": 14, "y": 2 },
+    "light":  { "x": 15, "y": 2 }
   },
 
   "lamp": {
-    "x": 15,
+    "x": 20,
     "y": 8,
     "state": "extinguished",
     "held_by": null
@@ -31,7 +31,7 @@
     {
       "id": "glass_east",
       "type": "rect",
-      "x": 14,
+      "x": 19,
       "y": 4,
       "width": 3,
       "height": 10,
@@ -41,7 +41,7 @@
     {
       "id": "glass_west_shadow",
       "type": "rect",
-      "x": 1,
+      "x": 6,
       "y": 4,
       "width": 2,
       "height": 6,
@@ -54,7 +54,7 @@
     {
       "type": "switch",
       "id": "shadow_seal",
-      "x": 3,
+      "x": 8,
       "y": 4,
       "phantom": "shadow",
       "latched": false
@@ -62,7 +62,7 @@
     {
       "type": "switch",
       "id": "light_seal",
-      "x": 15,
+      "x": 20,
       "y": 12,
       "phantom": "light",
       "latched": false
@@ -70,7 +70,7 @@
     {
       "type": "pressure_plate",
       "id": "grate_plate",
-      "x": 9,
+      "x": 14,
       "y": 14,
       "phantom": "shadow",
       "linked": ["east_grate"]
@@ -78,14 +78,14 @@
     {
       "type": "grate",
       "id": "east_grate",
-      "x": 14,
+      "x": 19,
       "y": 13,
       "open": false
     },
     {
       "type": "door",
       "id": "sacristy_door",
-      "x": 10,
+      "x": 15,
       "y": 1,
       "linked": ["shadow_seal", "light_seal"],
       "open": false

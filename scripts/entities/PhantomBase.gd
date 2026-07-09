@@ -22,41 +22,35 @@ func _physics_process(delta: float) -> void:
 	if is_dissolving:
 		return
 	var input_vector := _get_input_vector()
+	if input_vector == Vector2.ZERO:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
 	velocity = input_vector * GameConstants.PHANTOM_SPEED
-	if input_vector != Vector2.ZERO:
-		var next_pos := global_position + velocity * delta
-		var next_tile := GameManager.light_grid.world_to_tile(next_pos)
-		if GameManager.light_grid.is_blocking(next_tile):
-			velocity = Vector2.ZERO
-	move_and_slide()
-	if input_vector != Vector2.ZERO:
+	var motion := velocity * delta
+	var current_tile := GameManager.light_grid.world_to_tile(global_position)
+	var next_tile := GameManager.light_grid.world_to_tile(global_position + motion)
+	if next_tile != current_tile and GameManager.light_grid.is_blocking(next_tile):
+		velocity = Vector2.ZERO
+	else:
+		move_and_slide()
 		moved.emit()
 	_check_medium(delta)
 
 
 func _get_input_vector() -> Vector2:
+	var prefix := "shadow_" if uses_wasd else "light_"
 	var x := 0.0
 	var y := 0.0
-	if uses_wasd:
-		if Input.is_action_pressed("move_left"):
-			x -= 1.0
-		if Input.is_action_pressed("move_right"):
-			x += 1.0
-		if Input.is_action_pressed("move_up"):
-			y -= 1.0
-		if Input.is_action_pressed("move_down"):
-			y += 1.0
-	else:
-		# Arrow keys mapped to move_* actions in project.godot alongside WASD.
-		# When not using WASD, read arrow keys directly for the light phantom.
-		if Input.is_physical_key_pressed(KEY_LEFT):
-			x -= 1.0
-		if Input.is_physical_key_pressed(KEY_RIGHT):
-			x += 1.0
-		if Input.is_physical_key_pressed(KEY_UP):
-			y -= 1.0
-		if Input.is_physical_key_pressed(KEY_DOWN):
-			y += 1.0
+	if Input.is_action_pressed(prefix + "move_left"):
+		x -= 1.0
+	if Input.is_action_pressed(prefix + "move_right"):
+		x += 1.0
+	if Input.is_action_pressed(prefix + "move_up"):
+		y -= 1.0
+	if Input.is_action_pressed(prefix + "move_down"):
+		y += 1.0
 	return Vector2(x, y).normalized()
 
 
@@ -74,6 +68,8 @@ func is_in_correct_medium() -> bool:
 
 func _check_medium(delta: float) -> void:
 	if is_in_correct_medium():
+		tolerance_time = 0.0
+		sprite.modulate = Color.WHITE
 		return
 	tolerance_time += delta
 	_apply_tolerance_feedback()
@@ -114,6 +110,6 @@ func reset_to(tile: Vector2i) -> void:
 
 func _update_placeholder_color() -> void:
 	if phantom_type == GameConstants.PhantomType.SHADOW:
-		sprite.color = Color(0.12, 0.12, 0.2, 1.0)
+		sprite.color = Color(0.45, 0.48, 0.72, 1.0)
 	else:
-		sprite.color = Color(0.9, 0.88, 0.75, 1.0)
+		sprite.color = Color(1.0, 0.96, 0.82, 1.0)

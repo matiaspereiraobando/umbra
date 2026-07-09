@@ -7,21 +7,21 @@
 
   "visual": {
     "glass_color": "rose",
-    "color_grade": "#4a3a38"
+    "color_grade": "#f0e0d8"
   },
 
   "spawns": {
-    "shadow": { "x": 10, "y": 15 },
-    "light": { "x": 10, "y": 10 }
+    "shadow": { "x": 15, "y": 15 },
+    "light":  { "x": 15, "y": 10 }
   },
 
   "frontier": {
-    "shadow": { "x": 10, "y": 5 },
-    "light": { "x": 10, "y": 4 }
+    "shadow": { "x": 15, "y": 5 },
+    "light":  { "x": 15, "y": 4 }
   },
 
   "lamp": {
-    "x": 10,
+    "x": 15,
     "y": 10,
     "state": "carried",
     "held_by": "light",
@@ -32,7 +32,7 @@
     {
       "id": "rose_window",
       "type": "point",
-      "x": 10,
+      "x": 15,
       "y": 2,
       "radius": 5,
       "extinguishable": false,

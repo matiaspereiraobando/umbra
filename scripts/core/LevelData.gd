@@ -44,5 +44,12 @@ func get_frontier(phantom_type: int) -> Vector2i:
 
 
 func get_color_grade() -> Color:
-	var hex: String = str(visual.get("color_grade", "#1a1a2a"))
-	return Color.from_string(hex, Color("#1a1a2a"))
+	## CanvasModulate multiplies the scene — keep values bright enough to see gameplay.
+	var hex: String = str(visual.get("color_grade", "#d8dce8"))
+	var tint := Color.from_string(hex, Color("#d8dce8"))
+	return Color(
+		maxf(tint.r, 0.72),
+		maxf(tint.g, 0.72),
+		maxf(tint.b, 0.78),
+		1.0
+	)

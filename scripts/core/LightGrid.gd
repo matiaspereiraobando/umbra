@@ -1,7 +1,10 @@
 class_name LightGrid
 extends RefCounted
 ## Binary light/shadow grid computed from all active light sources.
-## Walls and furniture block light propagation.
+## Walls and furniture block light propagation (puzzle "shadow casting").
+##
+## This is intentional: gameplay uses this grid, NOT Godot Light2D shadows.
+## When any source moves, toggles, or decays, GameManager.recompute_lights() rebuilds the grid.
 
 signal grid_recomputed
 

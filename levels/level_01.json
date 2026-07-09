@@ -7,21 +7,21 @@
 
   "visual": {
     "glass_color": "blue",
-    "color_grade": "#1a2a4a"
+    "color_grade": "#b8c8e8"
   },
 
   "spawns": {
-    "shadow": { "x": 3, "y": 6 },
-    "light":  { "x": 14, "y": 6 }
+    "shadow": { "x": 10, "y": 13 },
+    "light":  { "x": 19, "y": 6 }
   },
 
   "frontier": {
-    "shadow": { "x": 8, "y": 10 },
-    "light":  { "x": 9, "y": 10 }
+    "shadow": { "x": 13, "y": 10 },
+    "light":  { "x": 14, "y": 10 }
   },
 
   "lamp": {
-    "x": 10,
+    "x": 15,
     "y": 10,
     "state": "extinguished",
     "held_by": null
@@ -31,7 +31,7 @@
     {
       "id": "altar_candle",
       "type": "point",
-      "x": 10,
+      "x": 15,
       "y": 2,
       "radius": 3,
       "extinguishable": true,
@@ -40,7 +40,7 @@
     {
       "id": "glass_east",
       "type": "rect",
-      "x": 13,
+      "x": 18,
       "y": 4,
       "width": 3,
       "height": 8,
@@ -50,7 +50,7 @@
     {
       "id": "frontier_glow",
       "type": "point",
-      "x": 9,
+      "x": 14,
       "y": 10,
       "radius": 1,
       "extinguishable": false,

@@ -58,3 +58,15 @@ const COLOR_WALL_TILE: Color = Color(0.3, 0.3, 0.35, 0.6)
 const COLOR_FRONTIER: Color = Color(0.9, 0.5, 1.0, 0.8)
 const COLOR_SPAWN_SHADOW: Color = Color(0.2, 0.2, 0.5, 0.9)
 const COLOR_SPAWN_LIGHT: Color = Color(1.0, 0.9, 0.5, 0.9)
+
+# Stained-glass tints for floor light pools
+const GLASS_LIGHT_COLORS: Dictionary = {
+	"blue": Color(0.55, 0.68, 0.98, 0.42),
+	"gold": Color(0.98, 0.82, 0.45, 0.4),
+	"red": Color(0.95, 0.45, 0.42, 0.38),
+	"rose": Color(1.0, 0.88, 0.82, 0.45),
+}
+
+const SHADOW_FLOOR_TINT: Color = Color(0.04, 0.04, 0.1, 0.5)
+const CANDLE_LIGHT_COLOR: Color = Color(1.0, 0.85, 0.5, 0.38)
+const VOTIVE_LIGHT_COLOR: Color = Color(1.0, 0.78, 0.35, 0.4)

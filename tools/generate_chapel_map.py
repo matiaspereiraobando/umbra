@@ -3,7 +3,9 @@
 
 from pathlib import Path
 
-WIDTH, HEIGHT = 20, 17
+# 30×17 tiles = 480×272 px — matches internal viewport width (480).
+WIDTH, HEIGHT = 30, 17
+MARGIN_X = 5  # centers the 20-wide nave inside the 30-wide map
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "maps" / "chapel_base.tmx"
 
@@ -23,8 +25,7 @@ def set_tile(layer: list[int], x: int, y: int, gid: int) -> None:
 
 
 def build_floor() -> list[int]:
-    layer = empty_layer(GID_FLOOR)
-    return layer
+    return empty_layer(GID_FLOOR)
 
 
 def build_walls() -> list[int]:
@@ -35,34 +36,37 @@ def build_walls() -> list[int]:
     for y in range(HEIGHT):
         set_tile(layer, 0, y, GID_WALL)
         set_tile(layer, WIDTH - 1, y, GID_WALL)
-  # Sacristy arch north center
-    for x in range(8, 12):
+    # Sacristy arch north center
+    cx = WIDTH // 2
+    for x in range(cx - 2, cx + 2):
         set_tile(layer, x, 1, GID_WALL)
     return layer
 
 
 def build_furniture() -> list[int]:
     layer = empty_layer(0)
+    ox = MARGIN_X
+    cx = WIDTH // 2
     # Altar 2x2 north center
-    for x in range(9, 11):
+    for x in range(cx - 1, cx + 1):
         for y in range(2, 4):
             set_tile(layer, x, y, GID_FURNITURE)
     # Confessional west
-    for x in range(2, 4):
+    for x in range(ox + 2, ox + 4):
         for y in range(5, 8):
             set_tile(layer, x, y, GID_FURNITURE)
     # Pews left column
     for y in range(6, 14, 2):
-        set_tile(layer, 6, y, GID_PEW)
-        set_tile(layer, 7, y, GID_PEW)
+        set_tile(layer, ox + 6, y, GID_PEW)
+        set_tile(layer, ox + 7, y, GID_PEW)
     # Pews right column
     for y in range(6, 14, 2):
-        set_tile(layer, 12, y, GID_PEW)
-        set_tile(layer, 13, y, GID_PEW)
+        set_tile(layer, ox + 12, y, GID_PEW)
+        set_tile(layer, ox + 13, y, GID_PEW)
     # Lectern southeast
-    set_tile(layer, 15, 13, GID_FURNITURE)
+    set_tile(layer, ox + 15, 13, GID_FURNITURE)
     # Bell west wall
-    set_tile(layer, 2, 12, GID_FURNITURE)
+    set_tile(layer, ox + 2, 12, GID_FURNITURE)
     return layer
 
 
@@ -90,4 +94,4 @@ tmx = f'''<?xml version="1.0" encoding="UTF-8"?>
 '''
 
 OUT.write_text(tmx, encoding="utf-8")
-print(f"Wrote {OUT}")
+print(f"Wrote {OUT} ({WIDTH}x{HEIGHT} tiles)")

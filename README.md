@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Engine** | Godot 4.x |
+| **Engine** | Godot 4.7 (GL Compatibility) |
 | **Platform** | HTML5 / itch.io browser |
 | **Perspective** | Top-down 2D pixel art |
 | **Controls** | Bimanual — WASD (shadow) + Arrow keys (light) |
@@ -13,16 +13,17 @@
 
 ### Requirements
 
-- [Godot 4.4+](https://godotengine.org/download) (developed with 4.7)
+- [Godot 4.7](https://godotengine.org/download) (project targets `4.7` in `project.godot`; this is the tested version)
 - [Tiled Map Editor](https://www.mapeditor.org/) (optional, for editing `maps/chapel_base.tmx`)
 - Python 3.10+ (optional, for regenerating placeholder tiles/map)
 
 ### Run locally (development)
 
 1. Clone the repository.
-2. Open the project folder in Godot (`project.godot`).
-3. Press **F5** — the `TestLevel` dev scene runs by default.
-4. Use **F1–F4** to switch levels, **G** to toggle the light grid overlay.
+2. Install **Godot 4.7** and open the project folder (`project.godot`).
+3. If Godot prompts to update project settings for 4.7, accept — `project.godot` should list `"4.7"` under `config/features`.
+4. Press **F5** — the `TestLevel` dev scene runs by default.
+5. Use **F1–F4** to switch levels, **G** to toggle the light grid overlay.
 
 See **[docs/development.md](docs/development.md)** for the full dev workflow, hotkeys, and level design loop.
 
@@ -38,7 +39,7 @@ python tools/generate_chapel_map.py
 
 ```
 umbra/
-├── project.godot          # Godot project entry
+├── project.godot          # Godot 4.7 project (config/features: "4.7", GL Compatibility)
 ├── docs/                  # Design & technical documentation
 │   ├── umbra-gdd-en.md    # Game Design Document (authoritative)
 │   ├── level-format.md    # JSON level schema
@@ -97,7 +98,7 @@ Full schema: **[docs/level-format.md](docs/level-format.md)**
 
 ### Done (scaffold)
 
-- [x] Godot 4 project with pixel-perfect 480×270 viewport
+- [x] Godot 4.7 project with pixel-perfect 480×270 viewport
 - [x] JSON level loader + Tiled `.tmx` parser
 - [x] Binary `LightGrid` (flood-fill, wall blocking)
 - [x] Level validator (frontier, spawns, links)

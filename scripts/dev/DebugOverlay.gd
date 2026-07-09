@@ -2,8 +2,8 @@ extends Node2D
 ## Dev-only debug overlay: light/shadow grid and entity markers.
 ## Toggle with G (grid) and H (markers).
 
-@export var show_grid: bool = true
-@export var show_markers: bool = true
+@export var show_grid: bool = false
+@export var show_markers: bool = false
 
 
 func _ready() -> void:
